@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 350" width="980" height="350" role="img" aria-label="HomologyCNN end-to-end mathematical pipeline">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.4; rx: 10; }
+      .card-accent { fill: #f0f9ff; stroke: #0284c7; stroke-width: 1.6; rx: 10; }
+      .card-out { fill: #f0fdf4; stroke: #15803d; stroke-width: 1.5; rx: 10; }
+      .title { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; font-size: 11px; fill: #475569; }
+      .math { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 12px; font-style: italic; fill: #1e293b; }
+      .badge { font-family: "Segoe UI", sans-serif; font-size: 10px; font-weight: 700; fill: #ffffff; }
+      .caption { font-family: "Segoe UI", sans-serif; font-size: 11.5px; font-weight: 600; fill: #334155; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+    </marker>
+    <radialGradient id="holeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.95" />
+      <stop offset="70%" stop-color="#fbbf24" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.0" />
+    </radialGradient>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="980" height="350" rx="12" />
+  <text class="caption" x="24" y="28">HomologyCNN Overview: Bridging Local Convolutional Receptive Fields and Global Persistent Homology</text>
+
+  <!-- Step 1: Input -->
+  <rect class="card" x="20" y="46" width="164" height="278" />
+  <rect x="32" y="58" width="22" height="18" rx="4" fill="#334155" />
+  <text class="badge" x="43" y="71" text-anchor="middle">1</text>
+  <text class="title" x="62" y="71">2D / 3D Input</text>
+  <text class="sub" x="32" y="92">Grayscale image or volume</text>
+  <text class="math" x="32" y="109">I : &#937; &#8594; [0, 1]</text>
+
+  <rect x="44" y="124" width="116" height="108" rx="6" fill="#0f172a" />
+  <circle cx="102" cy="157" r="19" fill="none" stroke="#e2e8f0" stroke-width="8" />
+  <circle cx="102" cy="197" r="21" fill="none" stroke="#e2e8f0" stroke-width="8" />
+  <text class="sub" x="102" y="250" text-anchor="middle">Small 3&#215;3 kernels capture</text>
+  <text class="sub" x="102" y="265" text-anchor="middle">local edges and textures,</text>
+  <text class="sub" x="102" y="280" text-anchor="middle">while global loop/cavity</text>
+  <text class="sub" x="102" y="295" text-anchor="middle">closure is non-local.</text>
+
+  <line class="arrow" x1="184" y1="185" x2="208" y2="185" />
+
+  <!-- Step 2: Filtration -->
+  <rect class="card" x="212" y="46" width="178" height="278" />
+  <rect x="224" y="58" width="22" height="18" rx="4" fill="#0369a1" />
+  <text class="badge" x="235" y="71" text-anchor="middle">2</text>
+  <text class="title" x="254" y="71">Filtration</text>
+  <text class="sub" x="224" y="92">Outward signed distance:</text>
+  <text class="math" x="224" y="111">&#966; = EDT(&#172;F) &#8722; EDT(F)</text>
+
+  <rect x="234" y="124" width="134" height="108" rx="6" fill="#eff6ff" stroke="#93c5fd" />
+  <circle cx="301" cy="157" r="19" fill="#fde68a" stroke="#2563eb" stroke-width="6" />
+  <circle cx="301" cy="197" r="21" fill="#fde68a" stroke="#2563eb" stroke-width="6" />
+  <text class="sub" x="243" y="140" fill="#1d4ed8">&#966; &#8804; 0 (F)</text>
+  <text class="sub" x="287" y="161" fill="#b45309">&#966; &gt; 0</text>
+  <text class="sub" x="287" y="201" fill="#b45309">&#966; &gt; 0</text>
+
+  <text class="sub" x="224" y="250">&#8226; Foreground F = {&#966; &#8804; 0}</text>
+  <text class="sub" x="224" y="267">&#8226; Holes &amp; voids: &#966; &gt; 0</text>
+  <text class="sub" x="224" y="284">&#8226; Or direct sub/superlevel</text>
+  <text class="sub" x="232" y="299">grayscale filtrations</text>
+
+  <line class="arrow" x1="390" y1="185" x2="414" y2="185" />
+
+  <!-- Step 3: Cubical Ripser -->
+  <rect class="card-accent" x="418" y="46" width="184" height="278" />
+  <rect x="430" y="58" width="22" height="18" rx="4" fill="#0284c7" />
+  <text class="badge" x="441" y="71" text-anchor="middle">3</text>
+  <text class="title" x="460" y="71">Cubical Ripser</text>
+  <text class="sub" x="430" y="92">Persistence intervals &amp;</text>
+  <text class="sub" x="430" y="106">F&#8322; representative cycles</text>
+
+  <rect x="444" y="120" width="132" height="112" rx="6" fill="#ffffff" stroke="#bae6fd" />
+  <line x1="458" y1="218" x2="562" y2="130" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.2" />
+  <line x1="496" y1="126" x2="496" y2="222" stroke="#cbd5e1" stroke-width="1" />
+  <line x1="452" y1="186" x2="566" y2="186" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="458" y="130" width="38" height="56" fill="#e0f2fe" opacity="0.65" />
+  <circle cx="476" cy="148" r="4.5" fill="#0284c7" />
+  <circle cx="473" cy="142" r="4.5" fill="#0284c7" />
+  <circle cx="482" cy="164" r="3.8" fill="#16a34a" />
+  <text class="sub" x="462" y="214" font-size="9.5">b &#8804; 0 &lt; d</text>
+
+  <text class="sub" x="430" y="250">&#8226; H&#8320;: separated components</text>
+  <text class="sub" x="430" y="267">&#8226; H&#8321;: 1-cycle loops / tunnels</text>
+  <text class="sub" x="430" y="284">&#8226; H&#8322;: 2-cycle 3D cavity shells</text>
+  <text class="sub" x="430" y="301">&#8226; Weight w = min(d&#8722;b, L)/L</text>
+
+  <line class="arrow" x1="602" y1="185" x2="626" y2="185" />
+
+  <!-- Step 4: Multi-Channel Homology Tensor -->
+  <rect class="card" x="630" y="46" width="166" height="278" />
+  <rect x="642" y="58" width="22" height="18" rx="4" fill="#7c3aed" />
+  <text class="badge" x="653" y="71" text-anchor="middle">4</text>
+  <text class="title" x="672" y="71">Homology Images</text>
+  <text class="sub" x="642" y="92">Spatial persistence maps</text>
+  <text class="sub" x="642" y="106">aligned with input grid</text>
+
+  <rect x="648" y="122" width="60" height="54" rx="4" fill="#0f172a" stroke="#64748b" />
+  <circle cx="678" cy="139" r="9" fill="none" stroke="#e2e8f0" stroke-width="3.5" />
+  <circle cx="678" cy="159" r="10" fill="none" stroke="#e2e8f0" stroke-width="3.5" />
+  <text class="sub" x="678" y="189" text-anchor="middle">Ch0: Input</text>
+
+  <rect x="720" y="122" width="60" height="54" rx="4" fill="#0f172a" stroke="#0284c7" />
+  <circle cx="750" cy="139" r="9" fill="none" stroke="#38bdf8" stroke-width="3.5" />
+  <circle cx="750" cy="159" r="10" fill="none" stroke="#38bdf8" stroke-width="3.5" />
+  <text class="sub" x="750" y="189" text-anchor="middle">H&#8321; Cycles</text>
+
+  <rect x="648" y="198" width="60" height="54" rx="4" fill="#0f172a" stroke="#16a34a" />
+  <circle cx="666" cy="225" r="9" fill="#22c55e" opacity="0.8" />
+  <circle cx="690" cy="225" r="9" fill="#22c55e" opacity="0.8" />
+  <text class="sub" x="678" y="265" text-anchor="middle">H&#8320; Basins</text>
+
+  <rect x="720" y="198" width="60" height="54" rx="4" fill="#0f172a" stroke="#d97706" />
+  <circle cx="750" cy="215" r="9" fill="url(#holeGlow)" />
+  <circle cx="750" cy="235" r="10" fill="url(#holeGlow)" />
+  <text class="sub" x="750" y="265" text-anchor="middle">Interiors</text>
+
+  <text class="sub" x="713" y="294" text-anchor="middle">Preserves WHERE each</text>
+  <text class="sub" x="713" y="309" text-anchor="middle">topological feature sits</text>
+
+  <line class="arrow" x1="796" y1="185" x2="820" y2="185" />
+
+  <!-- Step 5: ConvNet & Outputs -->
+  <rect class="card-out" x="824" y="46" width="136" height="278" />
+  <rect x="836" y="58" width="22" height="18" rx="4" fill="#15803d" />
+  <text class="badge" x="847" y="71" text-anchor="middle">5</text>
+  <text class="title" x="865" y="71">ConvNet</text>
+  <text class="sub" x="836" y="92">Residual Stem &amp;</text>
+  <text class="sub" x="836" y="106">Spatial Pyramid</text>
+
+  <rect x="838" y="122" width="108" height="40" rx="6" fill="#dcfce7" stroke="#86efac" />
+  <text class="sub" x="892" y="139" text-anchor="middle" font-weight="600">F_img + &#945; F_topo</text>
+  <text class="sub" x="892" y="154" text-anchor="middle">Conv2d / Conv3d</text>
+
+  <rect x="838" y="172" width="108" height="42" rx="6" fill="#ffffff" stroke="#86efac" />
+  <text class="sub" x="892" y="190" text-anchor="middle" font-weight="600">1&#215;1 + Coarse SPP</text>
+  <text class="sub" x="892" y="204" text-anchor="middle">Classifier Head</text>
+
+  <rect x="838" y="226" width="108" height="82" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+  <text class="sub" x="892" y="245" text-anchor="middle" font-weight="600">Interfaces</text>
+  <text class="sub" x="892" y="263" text-anchor="middle">&#8226; Interactive Web</text>
+  <text class="sub" x="892" y="277" text-anchor="middle">Demo (docs/)</text>
+  <text class="sub" x="892" y="294" text-anchor="middle">&#8226; Python API &amp; CLI</text>
+</svg>

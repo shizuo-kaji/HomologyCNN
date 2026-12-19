@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use HomologyCNN in academic work, please cite both this repository and the Cubical Ripser paper."
+title: "HomologyCNN: Homology-assisted Convolutional Neural Networks for 2D/3D Image Classification"
+type: software
+authors:
+  - family-names: Kaji
+    given-names: Shizuo
+repository-code: "https://github.com/shizuo-kaji/HomologyCNN"
+url: "https://shizuo-kaji.github.io/HomologyCNN/"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-19"
+keywords:
+  - persistent homology
+  - topological data analysis
+  - cubical ripser
+  - convolutional neural networks
+  - 3D image classification
+references:
+  - type: article
+    title: "Cubical Ripser: Software for computing persistent homology of image and volume data"
+    authors:
+      - family-names: Kaji
+        given-names: Shizuo
+      - family-names: Sudo
+        given-names: Takeki
+      - family-names: Ahara
+        given-names: Kazushi
+    year: 2020
+    journal: "arXiv preprint arXiv:2005.12692"
+    doi: "10.48550/arXiv.2005.12692"
+    url: "https://arxiv.org/abs/2005.12692"

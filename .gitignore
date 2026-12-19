@@ -1,0 +1,30 @@
+# Local archive of legacy 2018-2020 prototypes, raw datasets, and large .npz/.h5 files
+/local_archive/
+
+# Python cache & packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & JS dependencies (never create inside Dropbox)
+.venv/
+venv/
+env/
+node_modules/
+
+# Agent worktrees & OS metadata
+.claude/
+.DS_Store
+Thumbs.db
+
+# Temporary experiment outputs outside tracked docs/data & figures
+outputs/
+*.pt
+*.pth

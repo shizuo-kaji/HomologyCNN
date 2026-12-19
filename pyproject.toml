@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homology-cnn"
+version = "2.0.0"
+description = "Homology-assisted Convolutional Neural Networks for 2D and 3D image classification using cubical persistent homology"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Shizuo Kaji" }
+]
+keywords = [
+  "persistent-homology",
+  "topological-data-analysis",
+  "cubical-ripser",
+  "convolutional-neural-networks",
+  "image-classification",
+  "3d-cnn"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+  "Topic :: Scientific/Engineering :: Mathematics"
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "cripser>=0.0.39",
+  "matplotlib>=3.7"
+]
+
+[project.optional-dependencies]
+ml = [
+  "torch>=2.1",
+  "torchvision>=0.16"
+]
+image = [
+  "scikit-image>=0.21",
+  "Pillow>=10.0"
+]
+dev = [
+  "pytest>=7.4"
+]
+all = [
+  "torch>=2.1",
+  "torchvision>=0.16",
+  "scikit-image>=0.21",
+  "Pillow>=10.0",
+  "pytest>=7.4"
+]
+
+[project.urls]
+Homepage = "https://shizuo-kaji.github.io/HomologyCNN/"
+Repository = "https://github.com/shizuo-kaji/HomologyCNN"
+Issues = "https://github.com/shizuo-kaji/HomologyCNN/issues"
+
+[project.scripts]
+homology-cnn = "homology_cnn.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

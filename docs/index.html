@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomologyCNN — Homology-Assisted Convolutional Neural Networks</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 data-i18n="title">HomologyCNN: ホモロジー支援型 畳み込みニューラルネットワーク</h1>
+        <p data-i18n="subtitle">局所畳み込み特徴と空間的に局在化した持続的ホモロジーを統合する 2D / 3D 画像分類手法</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="langToggleBtn" type="button" class="btn" data-i18n="langBtn">EN / 日本語</button>
+        <a class="btn btn-primary" href="https://github.com/shizuo-kaji/HomologyCNN" target="_blank" rel="noopener" data-i18n="repoBtn">GitHub リポジトリ</a>
+      </div>
+    </div>
+    <nav class="tabs-bar" aria-label="Main navigation">
+      <button type="button" class="tab-btn active" data-tab="panel2d" data-i18n="tab2d">1. 2D ホモロジー＆CNN ライブ実演</button>
+      <button type="button" class="tab-btn" data-tab="panelBench" data-i18n="tabBench">2. 2D / 3D 分類実験結果</button>
+      <button type="button" class="tab-btn" data-tab="panel3d" data-i18n="tab3d">3. 3D 立体ホモロジーの可視化</button>
+      <button type="button" class="tab-btn" data-tab="panelTheory" data-i18n="tabTheory">4. 手法解説・数理定式化・引用</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: Interactive 2D Homology & Live CNN Inference -->
+    <section id="panel2d" class="tab-panel active">
+      <div class="card" style="margin-bottom:16px; background:#f0f9ff; border-color:#bae6fd;">
+        <p style="margin:0; font-size:0.88rem; color:#0f172a;" data-i18n="introNote">
+          通常の CNN は 3×3 などの小さな局所領域から特徴を積み上げるため，少ない学習サンプルから「線が閉じてループになっているか」「内部に閉じた空洞があるか」といった大域的なつながり（トポロジー）を捉えるのが苦手です。一方，持続図などの大域的な数値要約だけでは「画像のどこに穴があるか」という位置情報が失われます。HomologyCNN は，持続的ホモロジーが検出した連結成分や代表サイクルを元の画像と同じ格子上の特徴マップ（ホモロジー画像）として描き出し，CNN と空間的に結合します。
+        </p>
+      </div>
+
+      <div class="grid-playground">
+        <aside class="card">
+          <h2 data-i18n="controlsTitle">入力サンプル・フィルトレーション設定</h2>
+
+          <div class="control-group">
+            <label for="presetSelect"><span data-i18n="presetLabel">サンプル選択</span></label>
+            <select id="presetSelect"></select>
+          </div>
+
+          <div class="control-group">
+            <label for="synthClassSelect"><span data-i18n="synthClassLabel">パターン生成（6クラス）</span></label>
+            <div style="display:flex; gap:6px;">
+              <select id="synthClassSelect">
+                <option value="0" selected>Open Arc (b0=1, b1=0)</option>
+                <option value="1">Circular Loop (b0=1, b1=1)</option>
+                <option value="2">Loop + Stem (b0=1, b1=1)</option>
+                <option value="3">Double Loop (b0=1, b1=2)</option>
+                <option value="4">Ring + Core (b0=2, b1=1)</option>
+                <option value="5">Broken 3-Arc (b0=3, b1=0)</option>
+              </select>
+              <button id="btnGenerateSynth" type="button" class="btn btn-primary" style="white-space:nowrap;" data-i18n="btnSynth">新規生成</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label><span data-i18n="brushLabel">キャンバス編集（線を描いて閉じる／隙間をあける）</span></label>
+            <div class="btn-row">
+              <button id="btnBrushDraw" type="button" class="btn active" data-i18n="btnDraw">線を描く</button>
+              <button id="btnBrushErase" type="button" class="btn" data-i18n="btnErase">消しゴム</button>
+              <button id="btnBrushClear" type="button" class="btn" data-i18n="btnClear">クリア</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="filtrationSelect"><span data-i18n="filtrationLabel">フィルトレーション関数</span></label>
+            <select id="filtrationSelect">
+              <option value="signed_distance" data-i18n="filtSDT">符号付き距離 (EDT(~F) - EDT(F))</option>
+              <option value="grayscale" data-i18n="filtGray">グレースケール直接 (1 - I)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="sliderSigma">
+              <span data-i18n="sigmaLabel">チューブ平滑化幅 (sigma)</span>
+              <span id="valSigma">1.05</span>
+            </label>
+            <input id="sliderSigma" type="range" min="0.1" max="2.5" step="0.05" value="1.05" />
+          </div>
+
+          <div class="control-group">
+            <label for="sliderMinLife">
+              <span data-i18n="minLifeLabel">最小持続時間しきい値</span>
+              <span id="valMinLife">0.75</span>
+            </label>
+            <input id="sliderMinLife" type="range" min="0.05" max="4.0" step="0.05" value="0.75" />
+          </div>
+
+          <div class="control-group">
+            <label for="sliderMaxLife">
+              <span data-i18n="maxLifeLabel">持続時間スケール (L_max)</span>
+              <span id="valMaxLife">8.8</span>
+            </label>
+            <input id="sliderMaxLife" type="range" min="0.4" max="16.0" step="0.2" value="8.8" />
+          </div>
+
+          <div id="fileDropzone" class="dropzone">
+            <span data-i18n="dropHint">手元の画像 (.png, .jpg) や 2D 数値配列 (.csv, .txt) をドロップ（ブラウザ内でローカル計算）</span>
+            <input id="localFileInput" type="file" accept=".png,.jpg,.jpeg,.csv,.txt" style="display:none;" />
+          </div>
+        </aside>
+
+        <div class="card">
+          <h2 data-i18n="mapsHeading">生成される空間ホモロジー特徴チャネル（Ch 0 をドラッグして形を直接編集できます）</h2>
+          <div class="maps-grid">
+            <div class="map-tile">
+              <div class="map-tile-header">
+                <span data-i18n="ch0Title">Ch 0: 入力画像＋代表サイクル</span>
+                <span id="statInput" class="map-stat">H1:0</span>
+              </div>
+              <canvas id="canvasInput" class="pixel-canvas" width="210" height="210"></canvas>
+            </div>
+
+            <div class="map-tile">
+              <div class="map-tile-header">
+                <span data-i18n="chH0Title">Ch 1: H0 連結成分マップ</span>
+                <span id="statH0" class="map-stat">0.0% px</span>
+              </div>
+              <canvas id="canvasH0" class="pixel-canvas" width="210" height="210"></canvas>
+            </div>
+
+            <div class="map-tile">
+              <div class="map-tile-header">
+                <span data-i18n="chH1Title">Ch 2: H1 ループ代表サイクル</span>
+                <span id="statH1" class="map-stat">0.0% px</span>
+              </div>
+              <canvas id="canvasH1" class="pixel-canvas" width="210" height="210"></canvas>
+            </div>
+
+            <div class="map-tile">
+              <div class="map-tile-header">
+                <span data-i18n="chIntTitle">Ch 3: H1 閉領域内部マップ</span>
+                <span id="statInt" class="map-stat">0.0% px</span>
+              </div>
+              <canvas id="canvasInt" class="pixel-canvas" width="210" height="210"></canvas>
+            </div>
+          </div>
+
+          <!-- Live Side-by-Side Neural Network Prediction Comparison -->
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-subtle);">
+            <h3 data-i18n="livePredHeading">ブラウザ内リアルタイム CNN 推論比較（各クラス 4 枚のみで学習したモデル）</h3>
+            <p class="muted" style="margin:0 0 10px;" data-i18n="livePredNote">
+              同一構造の 2D ConvNet を 6 クラスの空間・トポロジーパターン（各クラスわずか 4 サンプル）で学習し，ブラウザ内でリアルタイム推論しています。
+            </p>
+            <div class="pred-compare-grid">
+              <div class="pred-card">
+                <h3 style="margin-bottom:8px; color:#475569;" data-i18n="predCnnTitle">CNN（画像のみ — Ch 0）</h3>
+                <div id="predBarsCnn"></div>
+              </div>
+              <div class="pred-card" style="border-color:#7dd3fc; background:#f0f9ff;">
+                <h3 style="margin-bottom:8px; color:#0369a1;" data-i18n="predHomTitle">HomologyCNN（画像＋ホモロジー Ch 1..3）</h3>
+                <div id="predBarsHom"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pd-row">
+            <div>
+              <h3 data-i18n="pdHeading">持続的ホモロジー図（点をクリックすると対応サイクルを強調表示）</h3>
+              <canvas id="canvasPD" class="chart-canvas" height="280"></canvas>
+            </div>
+            <div>
+              <h3 data-i18n="tableHeading">検出された持続区間リスト</h3>
+              <table class="pair-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colDim">次元</th>
+                    <th data-i18n="colBirth">誕生値 b</th>
+                    <th data-i18n="colDeath">消滅値 d</th>
+                    <th data-i18n="colLife">持続時間</th>
+                    <th data-i18n="colWeight">重み</th>
+                  </tr>
+                </thead>
+                <tbody id="pairsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 2D & 3D Classification Experiments -->
+    <section id="panelBench" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <h2 style="margin:0;" data-i18n="benchHeading">2D・3D 分類実験結果（各サンプル数 8 独立試行の平均 ± 標準偏差）</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="benchTaskSelect" style="font-size:0.85rem; font-weight:600;" data-i18n="benchTaskLabel">実験タスク</label>
+            <select id="benchTaskSelect" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border);">
+              <option value="morphology2d" data-i18n="taskMorph">2D 空間・トポロジーパターン分類 (6クラス, 48x48)</option>
+              <option value="mnist_ood" data-i18n="taskMnistOod">2D 少数ショット MNIST → 回転・平行移動テスト (10クラス)</option>
+              <option value="mnist_clean" data-i18n="taskMnistClean">2D 少数ショット MNIST → 標準テスト (10クラス)</option>
+              <option value="volumes3d" data-i18n="taskVol3d">3D SO(3) 任意回転立体分類 (5クラス, 24x24x24 Conv3d)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px;">
+          <span class="muted" data-i18n="scrubHint">グラフ上の点または下のサンプル数ボタン n をクリックすると詳細指標を表示します:</span>
+          <div id="nScrubButtons" class="btn-row"></div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpiBase">CNN（画像のみ）</div>
+            <div id="kpiBaseVal" class="kpi-val">--</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpiTda">Global PH + MLP（非空間 TDA）</div>
+            <div id="kpiTdaVal" class="kpi-val">--</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpiHom">HomologyCNN（空間マップ統合）</div>
+            <div id="kpiHomVal" class="kpi-val accent">--</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpiGain">画像のみ CNN からの向上幅</div>
+            <div id="kpiGainVal" class="kpi-val gain">--</div>
+          </div>
+        </div>
+
+        <div class="bench-charts-grid">
+          <div>
+            <h3 data-i18n="chartCurveTitle">学習サンプル数とテスト正解率（%, 平均 ± 標準偏差）</h3>
+            <canvas id="canvasBenchCurve" class="chart-canvas" height="300"></canvas>
+          </div>
+          <div>
+            <h3 data-i18n="chartDetailTitle">クラス別テスト正解率の内訳</h3>
+            <canvas id="canvasBenchDetail" class="chart-canvas" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 3D Volumetric Persistent Homology Views -->
+    <section id="panel3d" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="vol3dHeading">3D 立体ホモロジー特徴（貫通トンネル H1 と内部閉空洞 H2 の分離）</h2>
+        <p class="muted" data-i18n="vol3dDesc">
+          3D ボリュームでは，外見シルエットが同じ球体でも「中実」か「内部に空洞をもつ中空シェル」かは表面からは見分けられず，またトーラスのような「貫通トンネル」とは異なる次元のトポロジーを持ちます。
+        </p>
+
+        <div class="control-group" style="max-width:420px;">
+          <label for="vol3dSelect"><span data-i18n="vol3dSelectLabel">3D 立体クラス選択</span></label>
+          <select id="vol3dSelect"></select>
+        </div>
+
+        <div class="maps-grid">
+          <div class="map-tile">
+            <div class="map-tile-header"><span data-i18n="volSlice0">3D 入力密度（中央断面）</span></div>
+            <canvas id="canvas3dSlice" class="pixel-canvas" width="210" height="210"></canvas>
+          </div>
+          <div class="map-tile">
+            <div class="map-tile-header"><span data-i18n="volMipH1">3D H1 トンネルサイクル (最大値投影)</span></div>
+            <canvas id="canvas3dH1" class="pixel-canvas" width="210" height="210"></canvas>
+          </div>
+          <div class="map-tile">
+            <div class="map-tile-header"><span data-i18n="volMipH2">3D H2 空洞シェル (最大値投影)</span></div>
+            <canvas id="canvas3dH2" class="pixel-canvas" width="210" height="210"></canvas>
+          </div>
+          <div class="map-tile">
+            <div class="map-tile-header"><span data-i18n="volMipInt">3D 閉領域内部マップ (最大値投影)</span></div>
+            <canvas id="canvas3dInt" class="pixel-canvas" width="210" height="210"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Method Overview, Equations & Citation -->
+    <section id="panelTheory" class="tab-panel">
+      <div class="card" style="margin-bottom:18px;">
+        <h2 data-i18n="theorySchemeTitle">HomologyCNN 全体アーキテクチャ</h2>
+        <img class="scheme-img" src="./assets/scheme.svg" alt="HomologyCNN Mathematical Pipeline Diagram" />
+      </div>
+
+      <div class="theory-grid">
+        <div class="card">
+          <h2 data-i18n="theoryFiltTitle">1. 符号付き距離および階調フィルトレーション</h2>
+          <p class="muted" data-i18n="theoryFiltBody">
+            形状・ボクセルデータに対しては大津のしきい値で前景 F を定め，外向き符号付き距離を構成します。
+          </p>
+          <div class="eq-block">
+            $$\begin{aligned}
+              \phi(x) &= \mathrm{EDT}(\Omega \setminus F)(x) - \mathrm{EDT}(F)(x), \\
+              F &= \{x \in \Omega : \phi(x) \le 0\}
+            \end{aligned}$$
+          </div>
+          <div class="eq-block">
+            $$\mathcal{I}_k = \bigl\{(b_i, d_i) \in \mathrm{Dgm}_k(\phi) : b_i \le \tau_{\mathrm{gap}},\; d_i > 0,\; d_i - b_i \ge \ell_{\min}\bigr\}$$
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="theoryCycleTitle">2. 空間ホモロジー画像と残差ステム・空間ピラミッド統合</h2>
+          <p class="muted" data-i18n="theoryCycleBody">
+            F2 代表サイクル・孤立連結成分・閉領域内部を max-Gaussian 包絡で描画し，残差ステムで統合します。
+          </p>
+          <div class="eq-block">
+            $$\begin{aligned}
+              E_\sigma(f)(x) &= \max_{y \in \Omega}\, f(y)\exp\!\Bigl(-\frac{\|x - y\|^2}{2\sigma^2}\Bigr), \\
+              \mathbf{h}_1 &= \Phi_{\mathrm{img}}(I) + \boldsymbol{\alpha} \odot \Phi_{\mathrm{topo}}(H_0, H_1, \dots)
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2 data-i18n="theoryCiteTitle">引用情報・BibTeX</h2>
+        <pre class="bib-box">@article{kaji2020cubical,
+  title   = {Cubical Ripser: Software for computing persistent homology of image and volume data},
+  author  = {Kaji, Shizuo and Sudo, Takeki and Ahara, Kazushi},
+  journal = {arXiv preprint arXiv:2005.12692},
+  year    = {2020},
+  doi     = {10.48550/arXiv.2005.12692},
+  url     = {https://arxiv.org/abs/2005.12692}
+}
+
+@software{kaji_homologycnn,
+  title   = {HomologyCNN: Homology-assisted Convolutional Neural Networks for 2D/3D Image Classification},
+  author  = {Kaji, Shizuo},
+  url     = {https://github.com/shizuo-kaji/HomologyCNN},
+  version = {2.0.0},
+  year    = {2026}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
